@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logistic Regression — Quick, Clear & Practical</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* ===== Light Blue Theme Tokens ===== */
+      --bg-start: #f3f9ff;      /* soft sky */
+      --bg-end:   #e7f1fb;      /* pale blue */
+      --surface:  #ffffff;      /* cards */
+      --ink:      #17324d;      /* deep navy text */
+      --muted:    #5a6f86;      /* slate */
+      --accent:   #2b7de9;      /* primary blue */
+      --accent-2: #69a7ff;      /* light blue */
+      --code-bg:  #eef5ff;      /* code bg */
+      --ring:     rgba(43,125,233,.28);
+      --shadow:   0 8px 22px rgba(23,50,77,.08);
+      --radius:   14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+      letter-spacing: .2px;
+    }
+
+    .container { max-width: 1120px; margin: auto; padding: 32px 24px 64px; }
+
+    /* ===== Banner ===== */
+    .banner {
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      color: #fff;
+      background: linear-gradient(120deg, var(--accent) 0%, #3b82f6 40%, var(--accent-2) 100%);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .title { font-size: 2rem; line-height: 1.2; font-weight: 800; margin: 0; letter-spacing: .3px; }
+    .subtitle { margin: 8px 0 0; font-weight: 600; opacity: .95; }
+
+    /* ===== Nav Buttons ===== */
+    .nav-wrap { display:flex; justify-content:center; }
+    .nav-buttons {
+      display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: center;
+      margin: 30px 0 24px; padding: 6px;
+      background: rgba(255,255,255,.6);
+      border: 1px solid #e3edf9; border-radius: 999px; box-shadow: var(--shadow);
+    }
+    .nav-buttons a {
+      text-decoration: none; padding: 12px 22px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-weight: 700; letter-spacing:.2px;
+      box-shadow: 0 4px 12px var(--ring);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .nav-buttons a:hover { transform: translateY(-2px); box-shadow: 0 10px 22px var(--ring); }
+    .nav-buttons a.active { outline: 3px solid rgba(255,255,255,.55); }
+
+    /* ===== Cards ===== */
+    .card {
+      margin-top: 22px; background: var(--surface); border-radius: var(--radius);
+      padding: 22px 22px; box-shadow: var(--shadow);
+      transition: box-shadow .25s ease, transform .25s ease;
+      border: 1px solid #e9f1fb;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(23,50,77,.12); }
+
+    h2 { font-size: 1.3rem; color: var(--accent); margin: 0 0 10px; }
+    h3 { font-size: 1.05rem; margin: 0 0 6px; }
+    p  { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+    code { font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg); color: var(--ink); padding: 2px 6px; border-radius: 6px; }
+    pre  { margin: 10px 0 0; padding: 16px; border-radius: 10px; background: var(--code-bg); overflow-x: auto; font-size: .92rem; }
+    pre code { background: transparent; padding: 0; }
+
+    .steps { counter-reset: step; }
+    .step { position: relative; padding-left: 60px; margin: 14px 0; min-height: 36px; display: flex; align-items: center; font-weight: 500; }
+    .step::before {
+      counter-increment: step; content: counter(step);
+      position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 36px; height: 36px; display:grid; place-items:center; border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; font-weight:800; box-shadow: 0 6px 16px var(--ring);
+    }
+
+    footer { margin-top: 28px; color: var(--muted); text-align: center; font-size: .92rem; }
+  </style>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.card.section').forEach(card => card.style.display = 'none');
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'block';
+      // active nav
+      document.querySelectorAll('.nav-buttons a').forEach(a => a.classList.remove('active'));
+      const btn = document.querySelector(`.nav-buttons a[data-target="${id}"]`);
+      if (btn) btn.classList.add('active');
+    }
+    window.addEventListener('DOMContentLoaded', ()=> showSection('what'));
+  </script>
+</head>
+<body>
+  <div class="container">
+    <!-- Banner -->
+    <section class="banner">
+      <h1 class="title">Logistic Regression — Quick, Clear & Practical</h1>
+      <p class="subtitle"><strong>Singh Khushboo (25PG030007)</strong></p>
+    </section>
+
+    <!-- Nav -->
+    <div class="nav-wrap">
+      <div class="nav-buttons">
+        <a href="javascript:void(0)" data-target="what" onclick="showSection('what')">What</a>
+        <a href="javascript:void(0)" data-target="why" onclick="showSection('why')">Why</a>
+        <a href="javascript:void(0)" data-target="whenhow" onclick="showSection('whenhow')">When & How</a>
+        <a href="javascript:void(0)" data-target="implementation" onclick="showSection('implementation')">Implementation</a>
+      </div>
+    </div>
+
+    <!-- WHAT -->
+    <section class="card section" id="what" style="display:none;">
+      <h2>What is Logistic Regression?</h2>
+      <p>
+        <strong>Logistic Regression</strong> is a supervised learning method for <em>classification</em> — most commonly binary (0/1), and with
+        extensions, multiclass. It estimates the probability that an input belongs to a class by applying the <strong>sigmoid (logistic)
+        function</strong> to a linear combination of features.
+      </p>
+      <p>
+        We compute a score <code>z = w·x + b</code>, then transform it to a probability <code>p = 1 / (1 + e^{-z})</code>. Parameters <code>w</code> and <code>b</code>
+        are learned by maximizing likelihood (or minimizing log‑loss), yielding a model whose outputs are calibrated in the range [0,1].
+      </p>
+      <div class="grid" style="margin-top:8px">
+        <div>
+          <h3>Where it fits</h3>
+          <ul class="muted">
+            <li>Email: spam vs. not spam</li>
+            <li>Students: pass vs. fail</li>
+            <li>Churn: leave vs. retain</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Key properties</h3>
+          <ul class="muted">
+            <li>Outputs probabilities in <strong>[0, 1]</strong>.</li>
+            <li>Simple, fast, explainable coefficients.</li>
+            <li>Great baseline for tabular data.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="card section" id="why" style="display:none;">
+      <h2>Why use Logistic Regression?</h2>
+      <ul>
+        <li><strong>Interpretability:</strong> Coefficients change log‑odds, so it’s easy to explain the direction/strength of effects.</li>
+        <li><strong>Probability output:</strong> Use custom thresholds and rank by risk using predicted probabilities.</li>
+        <li><strong>Regularization:</strong> Built‑in L1/L2 helps prevent overfitting and handle correlated features.</li>
+        <li><strong>Efficient:</strong> Trains quickly and scales to large datasets.</li>
+        <li><strong>Extendable:</strong> Supports multinomial and class‑weighting for imbalance.</li>
+      </ul>
+      <p class="muted" style="margin-top:8px">If the boundary is highly non‑linear, add interactions/polynomials or try tree‑based models — but keep LR as a transparent baseline.</p>
+    </section>
+
+    <!-- WHEN & HOW -->
+    <section class="card section" id="whenhow" style="display:none;">
+      <h2>When & How</h2>
+      <div class="grid">
+        <div>
+          <h3>Use it when…</h3>
+          <ul class="muted">
+            <li>Binary classification is required.</li>
+            <li>Multiclass via one‑vs‑rest or multinomial is acceptable.</li>
+            <li>You need a fast, explainable baseline model.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Steps</h3>
+          <ol class="steps">
+            <li class="step">Choose features — numeric/encoded categorical.</li>
+            <li class="step">Compute <code>z = w·x + b</code>, apply sigmoid.</li>
+            <li class="step">Loss — binary cross‑entropy (log‑loss).</li>
+            <li class="step">Optimize — L‑BFGS / Saga with optional L1/L2.</li>
+            <li class="step">Evaluate — accuracy, precision/recall, ROC‑AUC.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPLEMENTATION -->
+    <section class="card section" id="implementation" style="display:none;">
+      <h2>Quick Implementation (Python)</h2>
+      <pre><code>from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import classification_report, roc_auc_score
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+
+preds = model.predict(X_test)
+probs = model.predict_proba(X_test)[:, 1]
+
+print(classification_report(y_test, preds))
+print("AUC:", roc_auc_score(y_test, probs))</code></pre>
+    </section>
+
+    <footer>
+      <small> @singhkhushboo</small>
+    </footer>
+  </div>
+</body>
+</html>
